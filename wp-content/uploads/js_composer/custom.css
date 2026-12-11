@@ -1,0 +1,16 @@
+/* Mobile booking button in topbar menu */
+@media only screen and (min-width: 1000px) {
+	#menu-item-6038 {
+		display: none;
+	}
+}
+
+@media only screen and (max-width: 999px) {
+	#menu-item-6038 {
+		background: #002958 !important;
+	}
+	
+	#menu-item-6038 a span {
+	    color: #fff !important;
+	}
+}
