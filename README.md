@@ -13,6 +13,7 @@ deployed on Vercel at <https://f1wealth.vercel.app>. Every push to `main` deploy
 | `search/search.js` | Runs the search in the browser — **hand-written, not generated** |
 | `search-index.js` | Text of every page and post, used by the search |
 | `vercel.json` | Redirects `/author/…` to the homepage, as the live site does |
+| `api/` | Vercel functions that relay the forms to the live site — **hand-written** |
 | `tools/` | Scripts that refresh the copy (not deployed — see `.vercelignore`) |
 
 ## How the copy differs from the live site
@@ -20,8 +21,15 @@ deployed on Vercel at <https://f1wealth.vercel.app>. Every push to `main` deploy
 - **Not indexed:** every page has `noindex, nofollow`, so search engines don't list it as a duplicate.
 - **No Google Analytics**, so visits don't count as live-site traffic.
 - **Search** runs in the browser from `search-index.js`, with WordPress-style matching and ordering.
-- **Forms** (Gravity Forms on Smart Money Radio, Events and Event Speaker) submit to the live
-  WordPress site, because Vercel can't receive them. They haven't been test-submitted.
+- **Forms** (Gravity Forms on Smart Money Radio, Events and Event Speaker) are relayed to the
+  live WordPress site by two Vercel functions, so entries and notification emails work as before
+  and the confirmation shows on the copy:
+  - `api/gf-submit.js` passes the submission to the form's page on f1wealth.com and returns
+    WordPress's response (the forms keep their original in-page AJAX mode);
+  - `api/gf-token.js` fetches a fresh Gravity Forms Zero Spam token, which the browser can't
+    get from the live site directly (no cross-site access), so the copied 7-day token is never relied on.
+  Only form ids 1, 2 and 4 are relayed (see `api/_forms.js`). Entries record Vercel's server
+  address as the submitter IP; the visitor's address is passed in `X-Forwarded-For`.
 - **Calendly, YouTube and the phone link** work as on the live site.
 
 ## Updating the copy after the live site changes

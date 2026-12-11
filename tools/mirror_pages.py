@@ -132,11 +132,12 @@ def static_fixes(html):
     html = GA_RE.sub("", html)
     html = ROBOTS_RE.sub("<meta name='robots' content='noindex, nofollow' />", html, count=1)
     html = html.replace('role="search" action="https://f1wealth.com/"', 'role="search" action="/search/"')
-    # Gravity Forms: post to the same page on the live site as a normal postback
-    html = re.sub(r"(<form method='post' enctype='multipart/form-data') target='gform_ajax_frame_\d+'( id='gform_\d+'\s+action=')(/[^']*)'",
-                  lambda m: m.group(1) + m.group(2) + SITE + m.group(3) + "'", html)
-    html = re.sub(r"<input type='hidden' name='gform_ajax' value='[^']*' />", "", html)
-    html = re.sub(r"(name='gform_submission_method'[^>]*value=')iframe'", r"\1postback'", html)
+    # Gravity Forms: submit through the copy's /api/gf-submit relay (api/gf-submit.js),
+    # keeping the forms' original in-page AJAX mode
+    html = re.sub(r"(<form method='post' enctype='multipart/form-data' target='gform_ajax_frame_(\d+)' id='gform_\d+'\s+action=')[^']*'",
+                  lambda m: f"{m.group(1)}/api/gf-submit?form={m.group(2)}#gf_{m.group(2)}'", html)
+    # Zero Spam tokens come from the copy's /api/gf-token relay (api/gf-token.js)
+    html = html.replace('"ajaxUrl":"https:\\/\\/f1wealth.com\\/wp-admin\\/admin-ajax.php"', '"ajaxUrl":"\\/api\\/gf-token"')
     return html
 
 
