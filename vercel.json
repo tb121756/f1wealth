@@ -1,5 +1,6 @@
 {
   "redirects": [
-    { "source": "/author/:path*", "destination": "/", "permanent": true }
+    { "source": "/author", "destination": "/", "permanent": true },
+    { "source": "/author/(.*)", "destination": "/", "permanent": true }
   ]
 }
