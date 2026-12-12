@@ -11,7 +11,8 @@ For each page URL:
   copy; links to anything else keep pointing at the live site;
 - Google Analytics is removed and robots is set to noindex, nofollow;
 - search boxes submit to the copy's own /search/ page;
-- Gravity Forms submit to the same page on the live site (Vercel can't receive them).
+- Gravity Forms submit to the same page on the live site (Vercel can't receive them);
+- Calendly links and buttons go to the Google Calendar booking page (BOOKING_URL).
 """
 import os
 import re
@@ -22,6 +23,9 @@ import concurrent.futures as cf
 
 SITE = "https://f1wealth.com"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Where "Schedule a Meeting" / "Book a Meeting" buttons go (Google Calendar booking page;
+# the live site uses Calendly).
+BOOKING_URL = "https://calendar.app.google/xXEeXtJxPu4QCUWT7"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 Chrome/131 Safari/537.36"
 
 ASSET_RE = re.compile(r"""(?:https?:)?(?:\\?/\\?/)(?:www\.)?f1wealth\.com((?:\\?/)wp-(?:content|includes)(?:\\?/)[^\s'"()<>,]+)""")
@@ -127,8 +131,31 @@ class AssetDownloader:
         return sum(1 for v in self.done.values() if v)
 
 
+CALENDLY_URL_RE = re.compile(r"""https://calendly\.com/complementary-wealth-preservation-strategy-session/?(?:\?hide_gdpr_banner=1)?""")
+# "Calendly Embedder" plugin buttons: <a href="#" id="wpcalel-calendly-link-N" ... data-wpcalel-*="..." >
+CALENDLY_BUTTON_RE = re.compile(r"""<a href="#" id="wpcalel-calendly-link-(\d+)"([^>]*)>""")
+WPCALEL_ATTR_RE = re.compile(r"""\s*data-wpcalel-[a-z-]+="[^"]*"\s*""")
+CALENDLY_ASSETS_RE = re.compile(
+    r"""<link rel='stylesheet' id='wpcalel-calendly-css'[^>]*>\s*"""
+    r"""|<script id="wpcalel-calendly-(?:js|handler-js)"[^>]*></script>\s*"""
+    r"""|<script id="wpcalel-calendly-handler-js-extra">.*?</script>\s*""", re.S)
+
+
+def booking_fixes(html):
+    """Send every "book a meeting" link and button to the Google Calendar booking page."""
+    def button(m):
+        rest = WPCALEL_ATTR_RE.sub("\n", m.group(2)).rstrip()
+        return f'<a href="{BOOKING_URL}" target="_blank" rel="noopener" id="booking-link-{m.group(1)}"{rest}>'
+    html = CALENDLY_BUTTON_RE.sub(button, html)
+    html = CALENDLY_URL_RE.sub(BOOKING_URL, html)
+    html = CALENDLY_ASSETS_RE.sub("", html)
+    return html.replace("<!-- UseStrict's Calendly Embedder - Calendly link widget start -->", "<!-- booking button start -->") \
+               .replace("<!-- UseStrict's Calendly Embedder - Calendly link widget end -->", "<!-- booking button end -->")
+
+
 def static_fixes(html):
     """Changes every copied page needs to work as a static copy."""
+    html = booking_fixes(html)
     html = GA_RE.sub("", html)
     html = ROBOTS_RE.sub("<meta name='robots' content='noindex, nofollow' />", html, count=1)
     html = html.replace('role="search" action="https://f1wealth.com/"', 'role="search" action="/search/"')
