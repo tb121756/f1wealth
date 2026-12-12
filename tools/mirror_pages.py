@@ -156,6 +156,9 @@ def booking_fixes(html):
 def static_fixes(html):
     """Changes every copied page needs to work as a static copy."""
     html = booking_fixes(html)
+    # The team section (About Us and the bio pages) has its own photo of Tatyana
+    html = html.replace('src="/wp-content/uploads/2026/05/Tatyana-Bunich-300x300.png" title="Tatyana Bunich"',
+                        'src="/wp-content/uploads/2026/05/Tatyana-Bunich-team-300x300.png" title="Tatyana Bunich"')
     html = GA_RE.sub("", html)
     html = ROBOTS_RE.sub("<meta name='robots' content='noindex, nofollow' />", html, count=1)
     html = html.replace('role="search" action="https://f1wealth.com/"', 'role="search" action="/search/"')
