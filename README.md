@@ -30,9 +30,13 @@ deployed on Vercel at <https://f1wealth.vercel.app>. Every push to `main` deploy
     get from the live site directly (no cross-site access), so the copied 7-day token is never relied on.
   Only form ids 1, 2 and 4 are relayed (see `api/_forms.js`). Entries record Vercel's server
   address as the submitter IP; the visitor's address is passed in `X-Forwarded-For`.
-- **Booking:** every "Schedule / Book a Meeting" link and button opens the Google Calendar
-  booking page in a new tab, in place of the live site's Calendly (set by `BOOKING_URL` in
-  `tools/mirror_pages.py`, so a refresh keeps it).
+- **Booking:** every "Schedule / Book a Meeting" link and button opens a booking popup in
+  place of the live site's Calendly (`booking/booking.js` and `booking.css`). It offers the
+  meeting types listed at the top of `booking/booking.js` and shows the chosen Google Calendar
+  booking page inside it. A meeting type with an empty `url` is left out; with only one left,
+  the popup goes straight to it. The links point to `BOOKING_URL` in `tools/mirror_pages.py`,
+  which also adds the popup to every page, so a refresh keeps it. Without JavaScript the
+  links open the booking page in a new tab.
 - **YouTube and the phone link** work as on the live site.
 
 ## Updating the copy after the live site changes

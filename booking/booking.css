@@ -1,0 +1,84 @@
+/* Booking popup (booking.js) */
+html.f1b-open-page, html.f1b-open-page body { overflow: hidden; }
+
+.f1b-overlay {
+  position: fixed; inset: 0; z-index: 2147483000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px; box-sizing: border-box;
+  background: rgba(15, 23, 42, .6);
+  font-family: inherit;
+}
+.f1b-overlay[hidden] { display: none; }
+
+.f1b-dialog {
+  position: relative; box-sizing: border-box;
+  width: 100%; max-width: 720px; max-height: 100%;
+  overflow: auto;
+  background: #fff; color: #1f2937;
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+  padding: 40px 32px 32px;
+}
+.f1b-dialog.f1b-booking {
+  max-width: 1040px; height: 100%; max-height: 860px;
+  display: flex; flex-direction: column;
+  padding: 0; overflow: hidden;
+}
+
+.f1b-close, .f1b-back {
+  position: absolute; top: 10px; z-index: 2;
+  width: 40px; height: 40px; padding: 0; margin: 0;
+  border: 0; border-radius: 50%;
+  background: transparent; color: #334155;
+  font-size: 28px; line-height: 40px; text-align: center;
+  cursor: pointer;
+}
+.f1b-close { right: 10px; }
+.f1b-back { left: 10px; font-size: 22px; }
+.f1b-back[hidden] { display: none; }
+.f1b-close:hover, .f1b-back:hover, .f1b-close:focus-visible, .f1b-back:focus-visible { background: #f1f5f9; }
+
+.f1b-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+
+.f1b-head { text-align: center; margin-bottom: 28px; }
+.f1b-logo { width: 64px; height: 64px; border-radius: 50%; display: block; margin: 0 auto 14px; }
+.f1b-title { font-size: 22px; line-height: 1.3; margin: 0 0 10px; color: #0f2a4a; font-weight: 700; }
+.f1b-text { font-size: 15px; line-height: 1.5; margin: 0 auto; max-width: 460px; color: #475569; }
+
+.f1b-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.f1b-choice {
+  display: flex; flex-direction: column; gap: 8px;
+  text-align: left; cursor: pointer;
+  padding: 20px 22px; margin: 0;
+  background: #fff; color: inherit; font: inherit;
+  border: 1px solid #d6dde6; border-left: 6px solid #2bb3c0; border-radius: 8px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.f1b-choice:hover, .f1b-choice:focus-visible { border-color: #2bb3c0; box-shadow: 0 4px 16px rgba(15, 42, 74, .12); outline: none; }
+.f1b-choice-title { font-size: 17px; font-weight: 700; color: #0f2a4a; line-height: 1.3; }
+.f1b-choice-title::after { content: " \203A"; color: #2bb3c0; }
+.f1b-choice-text { font-size: 14px; line-height: 1.5; color: #475569; }
+
+.f1b-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 64px; border-bottom: 1px solid #e2e8f0; min-height: 60px; box-sizing: border-box;
+}
+.f1b-dialog:not(.f1b-booking) .f1b-bar { display: none; }
+.f1b-bar-title { font-weight: 700; color: #0f2a4a; font-size: 16px; line-height: 1.3; }
+.f1b-open { font-size: 13px; white-space: nowrap; color: #1a7f8a; }
+
+.f1b-frame-wrap { position: relative; flex: 1; min-height: 0; }
+.f1b-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+.f1b-loading {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: #64748b; font-size: 15px;
+}
+.f1b-loaded .f1b-loading { display: none; }
+
+@media (max-width: 640px) {
+  .f1b-overlay { padding: 0; }
+  .f1b-dialog, .f1b-dialog.f1b-booking { max-width: none; max-height: none; height: 100%; border-radius: 0; }
+  .f1b-dialog { padding: 56px 18px 24px; }
+  .f1b-bar { padding: 12px 56px; }
+  .f1b-open { display: none; }
+}

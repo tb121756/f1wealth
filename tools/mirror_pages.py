@@ -12,7 +12,8 @@ For each page URL:
 - Google Analytics is removed and robots is set to noindex, nofollow;
 - search boxes submit to the copy's own /search/ page;
 - Gravity Forms submit to the same page on the live site (Vercel can't receive them);
-- Calendly links and buttons go to the Google Calendar booking page (BOOKING_URL).
+- Calendly links and buttons go to the Google Calendar booking page (BOOKING_URL),
+  which opens in the copy's booking popup (booking/booking.js).
 """
 import os
 import re
@@ -26,6 +27,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Where "Schedule a Meeting" / "Book a Meeting" buttons go (Google Calendar booking page;
 # the live site uses Calendly).
 BOOKING_URL = "https://calendar.app.google/xXEeXtJxPu4QCUWT7"
+BOOKING_ASSETS = ('<link rel="stylesheet" href="/booking/booking.css" />'
+                  '<script src="/booking/booking.js" defer></script>')
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 Chrome/131 Safari/537.36"
 
 ASSET_RE = re.compile(r"""(?:https?:)?(?:\\?/\\?/)(?:www\.)?f1wealth\.com((?:\\?/)wp-(?:content|includes)(?:\\?/)[^\s'"()<>,]+)""")
@@ -149,6 +152,9 @@ def booking_fixes(html):
     html = CALENDLY_BUTTON_RE.sub(button, html)
     html = CALENDLY_URL_RE.sub(BOOKING_URL, html)
     html = CALENDLY_ASSETS_RE.sub("", html)
+    # The booking links open the copy's booking popup (booking/booking.js)
+    if BOOKING_ASSETS not in html:
+        html = html.replace("</head>", BOOKING_ASSETS + "\n</head>", 1)
     return html.replace("<!-- UseStrict's Calendly Embedder - Calendly link widget start -->", "<!-- booking button start -->") \
                .replace("<!-- UseStrict's Calendly Embedder - Calendly link widget end -->", "<!-- booking button end -->")
 
