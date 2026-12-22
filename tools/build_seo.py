@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write search descriptions, preferred addresses, sitemap.xml and robots.txt.
+"""Write search descriptions, main headings, preferred addresses, sitemap.xml and robots.txt.
 
 Edit DESCRIPTIONS and run `python3 tools/build_seo.py` after changing or adding a page.
 Safe to run again: it replaces what it wrote before. Python 3 only, no packages.
@@ -78,6 +78,35 @@ DESCRIPTIONS = {
 }
 
 
+# The theme styles banner titles as <h6>, which search engines read as the least important heading.
+# Each page needs one <h1>, so the banner title becomes the <h1> and keeps its <h6> look. The two
+# contact banners both say "Contact Us", so there the <h2> naming the office is used instead.
+USE_H2 = {"/contact-florida-office" + S, "/contact-maryland-office" + S}
+HEADING_CSS = """<style id="main-heading-css">
+.row .col h1.main-heading{font-family:Montserrat;font-size:44px;line-height:54px;font-weight:600}
+.row .col h1.vc_custom_heading.main-heading-2{font-size:36px!important;line-height:44px!important;font-weight:700}
+@media only screen and (max-width:1300px) and (min-width:1000px){.row .col h1.vc_custom_heading.main-heading-2{font-size:31px!important;line-height:38px!important}}
+@media only screen and (max-width:999px) and (min-width:691px){.row .col h1.main-heading{font-size:33px;line-height:41px}.row .col h1.vc_custom_heading.main-heading-2{font-size:29px!important;line-height:36px!important}}
+@media only screen and (max-width:690px){.row .col h1.main-heading{font-size:29px;line-height:36px}.row .col h1.vc_custom_heading.main-heading-2{font-size:27px!important;line-height:33px!important}}
+</style>"""
+
+
+def main_heading(page, head, rest):
+    """Give a page without an <h1> one, using a title it already shows."""
+    if not re.search(r"<h1\b", rest):
+        if page in USE_H2:
+            rest, n = re.subn(r'<h2( style="[^"]*") class="([^"]*)" ?>(.*?)</h2>',
+                              r'<h1\1 class="\2 main-heading-2">\3</h1>', rest, count=1, flags=re.S)
+        else:
+            rest, n = re.subn(r"<h6>(.*?)</h6>", r'<h1 class="main-heading">\1</h1>', rest, count=1, flags=re.S)
+        if not n:
+            raise SystemExit("%s: add a main heading (<h1>)" % page)
+    if 'main-heading' in rest:
+        head = re.sub(r'\s*<style id="main-heading-css">.*?</style>', "", head, flags=re.S)
+        head = head.rstrip() + "\n" + HEADING_CSS + "\n"
+    return head, rest
+
+
 def put(page, head, pattern, tag, before):
     """Replace the tag matching pattern, or add it before another tag."""
     new, n = re.subn(pattern, lambda m: tag, head, count=1)
@@ -110,6 +139,7 @@ def main():
                    '<link rel="canonical" href="%s%s" />' % (SITE, page), "<title>")
         head = put(page, head, r'<meta property="og:url" content="[^"]*" ?/?>',
                    '<meta property="og:url" content="%s%s" />' % (SITE, page), '<link rel="canonical"')
+        head, rest = main_heading(page, head, rest)
         path.write_bytes((head + "</head>" + rest).encode("utf-8"))
         entries.append("  <url><loc>%s%s</loc></url>" % (SITE, page))
     missing = set(DESCRIPTIONS) - seen
