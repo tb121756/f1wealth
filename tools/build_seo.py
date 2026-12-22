@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write search descriptions, main headings, preferred addresses, sitemap.xml and robots.txt.
+"""Write search descriptions, main headings, structured data, preferred addresses, sitemap.xml and robots.txt.
 
 Edit DESCRIPTIONS and run `python3 tools/build_seo.py` after changing or adding a page.
 Safe to run again: it replaces what it wrote before. Python 3 only, no packages.
@@ -8,6 +8,8 @@ Safe to run again: it replaces what it wrote before. Python 3 only, no packages.
 import html
 import re
 from pathlib import Path
+
+import structured_data
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://www.f1wealth.com"
@@ -139,6 +141,8 @@ def main():
                    '<link rel="canonical" href="%s%s" />' % (SITE, page), "<title>")
         head = put(page, head, r'<meta property="og:url" content="[^"]*" ?/?>',
                    '<meta property="og:url" content="%s%s" />' % (SITE, page), '<link rel="canonical"')
+        head = head.replace('<meta property="og:image" content="/', '<meta property="og:image" content="%s/' % SITE)
+        head = structured_data.update(page, head, desc or "")
         head, rest = main_heading(page, head, rest)
         path.write_bytes((head + "</head>" + rest).encode("utf-8"))
         entries.append("  <url><loc>%s%s</loc></url>" % (SITE, page))
