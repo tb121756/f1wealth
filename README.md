@@ -13,7 +13,7 @@ deployed on Vercel at <https://f1wealth.vercel.app>. Every push to `main` deploy
 | `search/search.js` | Runs the search in the browser — **hand-written, not generated** |
 | `search-index.js` | Text of every page and post, used by the search |
 | `vercel.json` | Redirects `/author/…` to the homepage, as the live site does |
-| `api/` | Vercel functions that relay the forms to the live site — **hand-written** |
+| `api/form.py`, `forms/forms.js` | Save the three forms' entries to Google Forms — **hand-written** |
 | `tools/` | Scripts that refresh the copy (not deployed — see `.vercelignore`) |
 
 ## How the copy differs from the live site
@@ -22,15 +22,12 @@ deployed on Vercel at <https://f1wealth.vercel.app>. Every push to `main` deploy
   results page and the duplicate address f1wealth.vercel.app (header in `vercel.json`) are `noindex`.
 - **Google Analytics** (`G-T0PGV64YVJ`) is on every page, as on the original site.
 - **Search** runs in the browser from `search-index.js`, with WordPress-style matching and ordering.
-- **Forms** (Gravity Forms on Smart Money Radio, Events and Event Speaker) are relayed to the
-  live WordPress site by two Vercel functions, so entries and notification emails work as before
-  and the confirmation shows on the copy:
-  - `api/gf-submit.js` passes the submission to the form's page on f1wealth.com and returns
-    WordPress's response (the forms keep their original in-page AJAX mode);
-  - `api/gf-token.js` fetches a fresh Gravity Forms Zero Spam token, which the browser can't
-    get from the live site directly (no cross-site access), so the copied 7-day token is never relied on.
-  Only form ids 1, 2 and 4 are relayed (see `api/_forms.js`). Entries record Vercel's server
-  address as the submitter IP; the visitor's address is passed in `X-Forwarded-For`.
+- **Forms** (Event Speaker, Events, Smart Money Radio) keep their original look but no longer use
+  WordPress. `forms/forms.js` checks the answers and sends them to `api/form.py`, which saves them
+  to a Google Form owned by the firm's Google account (the one behind the booking pages). Entries and
+  email alerts are in that Google Form's Responses tab. If a question or answer option is renamed,
+  added or removed in Google Forms, update `FORMS` in `api/form.py` and the page to match, or entries
+  will be refused. The Google Forms must stay published.
 - **Booking:** every "Schedule / Book a Meeting" link and button opens a booking popup in
   place of the live site's Calendly (`booking/booking.js` and `booking.css`). It offers the
   meeting types listed at the top of `booking/booking.js` and shows the chosen Google Calendar
@@ -39,6 +36,9 @@ deployed on Vercel at <https://f1wealth.vercel.app>. Every push to `main` deploy
   which also adds the popup to every page, so a refresh keeps it. Without JavaScript the
   links open the booking page in a new tab.
 - **YouTube and the phone link** work as on the live site.
+
+> **Do not run `tools/refresh.py`.** It copies from f1wealth.com, which now serves this repository
+> instead of WordPress. Edit the pages here directly.
 
 ## Updating the copy after the live site changes
 
