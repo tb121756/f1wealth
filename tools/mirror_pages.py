@@ -9,7 +9,7 @@ For each page URL:
   referenced root-relative;
 - links to other copied pages become root-relative, so navigation stays on the
   copy; links to anything else keep pointing at the live site;
-- Google Analytics is removed and robots is set to noindex, nofollow;
+- Google Analytics is kept and robots is set to index, follow (this site is now the live f1wealth.com);
 - search boxes submit to the copy's own /search/ page;
 - Gravity Forms submit to the same page on the live site (Vercel can't receive them);
 - Calendly links and buttons go to the Google Calendar booking page (BOOKING_URL),
@@ -35,8 +35,10 @@ ASSET_RE = re.compile(r"""(?:https?:)?(?:\\?/\\?/)(?:www\.)?f1wealth\.com((?:\\?
 ROOT_ASSET_RE = re.compile(r"""['"(\s](/wp-(?:content|includes)/[^\s'"()<>,*]+)""")
 CSS_URL_RE = re.compile(r"""url\(\s*['"]?([^'")]+)['"]?\s*\)""")
 HREF_RE = re.compile(r"""(href=)(['"])(https?://(?:www\.)?f1wealth\.com)(/[^'"#?]*)?([^'"]*)\2""")
-GA_RE = re.compile(r"""<script async src="https://www\.googletagmanager\.com/gtag/js\?id=G-[A-Z0-9]+"></script>\s*<script>(?:(?!</script>).)*?gtag\('config'(?:(?!</script>).)*</script>""", re.S)
 ROBOTS_RE = re.compile(r"""<meta name=['"]robots['"][^>]*>""")
+
+ROBOTS_TAG = ("<meta name='robots' content='index, follow, max-image-preview:large, "
+              "max-snippet:-1, max-video-preview:-1' />")
 
 # Binary files not re-downloaded when the copy already has them.
 KEEP_IF_PRESENT = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico",
@@ -165,8 +167,7 @@ def static_fixes(html):
     # The team section (About Us and the bio pages) has its own photo of Tatyana
     html = html.replace('src="/wp-content/uploads/2026/05/Tatyana-Bunich-300x300.png" title="Tatyana Bunich"',
                         'src="/wp-content/uploads/2026/05/Tatyana-Bunich-team-300x300.png" title="Tatyana Bunich"')
-    html = GA_RE.sub("", html)
-    html = ROBOTS_RE.sub("<meta name='robots' content='noindex, nofollow' />", html, count=1)
+    html = ROBOTS_RE.sub(ROBOTS_TAG, html, count=1)
     html = html.replace('role="search" action="https://f1wealth.com/"', 'role="search" action="/search/"')
     # Gravity Forms: submit through the copy's /api/gf-submit relay (api/gf-submit.js),
     # keeping the forms' original in-page AJAX mode

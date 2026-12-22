@@ -12,7 +12,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mirror_pages import (ROOT, SITE, AssetDownloader, asset_refs, fetch,  # noqa: E402
-                          localize_assets, static_fixes)
+                          localize_assets, static_fixes, ROBOTS_TAG)
 
 # Any query works; it only has to return results so the page has the results layout.
 TEMPLATE_URL = SITE + "/?s=retirement"
@@ -31,6 +31,8 @@ def build_search_page(root=ROOT):
         return m.group(0)
     page = re.sub(r"""href=(['"])https?://(?:www\.)?f1wealth\.com(/[^'"#?]*)?\1""", fix_href, page)
     page = static_fixes(page)
+    # Search results stay out of Google
+    page = page.replace(ROBOTS_TAG, "<meta name='robots' content='noindex, nofollow' />")
     page = re.sub(r"<title>[^<]*</title>", "<title>Search - Financial 1 Wealth</title>", page, count=1)
 
     # header: query and count are filled in by search.js
