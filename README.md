@@ -12,7 +12,7 @@ deployed on Vercel at <https://f1wealth.vercel.app>. Every push to `main` deploy
 | `search/index.html` | Search results page (built from the live results page) |
 | `search/search.js` | Runs the search in the browser — **hand-written, not generated** |
 | `search-index.js` | Text of every page and post, used by the search |
-| `sitemap.xml`, `robots.txt` | Written by `tools/build_seo.py`, along with each page's search description, main heading and preferred address. Run it after adding or removing a page |
+| `sitemap.xml`, `robots.txt` | Written by `tools/build_seo.py`, along with each page's search description, main heading, structured data (`tools/structured_data.py`) and preferred address. Run it after adding or removing a page |
 | `google1867bd338ec0598a.html` | Proves to Google Search Console that we own the site — **do not delete** |
 | `vercel.json` | Redirects `/author/…` to the homepage, as the live site does |
 | `api/form.py`, `forms/forms.js` | Save the three forms' entries to Google Forms — **hand-written** |
