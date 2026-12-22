@@ -1,6 +1,31 @@
 {
   "redirects": [
-    { "source": "/author", "destination": "/", "permanent": true },
-    { "source": "/author/(.*)", "destination": "/", "permanent": true }
+    {
+      "source": "/author",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/author/(.*)",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "f1wealth.vercel.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
   ]
 }

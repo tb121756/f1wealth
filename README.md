@@ -18,8 +18,9 @@ deployed on Vercel at <https://f1wealth.vercel.app>. Every push to `main` deploy
 
 ## How the copy differs from the live site
 
-- **Not indexed:** every page has `noindex, nofollow`, so search engines don't list it as a duplicate.
-- **No Google Analytics**, so visits don't count as live-site traffic.
+- **Indexed:** this is now the live f1wealth.com, so every page has `index, follow`. Only the search
+  results page and the duplicate address f1wealth.vercel.app (header in `vercel.json`) are `noindex`.
+- **Google Analytics** (`G-T0PGV64YVJ`) is on every page, as on the original site.
 - **Search** runs in the browser from `search-index.js`, with WordPress-style matching and ordering.
 - **Forms** (Gravity Forms on Smart Money Radio, Events and Event Speaker) are relayed to the
   live WordPress site by two Vercel functions, so entries and notification emails work as before
