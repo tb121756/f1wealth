@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Write search descriptions, preferred addresses, sitemap.xml and robots.txt.
+
+Edit DESCRIPTIONS and run `python3 tools/build_seo.py` after changing or adding a page.
+Safe to run again: it replaces what it wrote before. Python 3 only, no packages.
+"""
+
+import html
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = "https://www.f1wealth.com"
+S = "-financial-1-wealth-retire-with-confidence/"
+
+# Page -> search description (aim for 160 characters or fewer). The homepage keeps its original one.
+DESCRIPTIONS = {
+    "/2025/11/do-you-know-the-connection-between-income-and-medicare-costs/":
+        "Withdrawals from traditional 401(k)s and IRAs can raise your Medicare premiums. See how income affects Medicare costs and which strategies may help.",
+    "/2025/12/whats-the-difference-between-a-traditional-ira-and-a-roth-ira/":
+        "Traditional or Roth IRA? Learn how the two retirement accounts differ and what to consider when saving for retirement outside a workplace plan.",
+    "/2026/01/will-your-nest-egg-withstand-inflation-and-market-volatility/":
+        "Inflation and market swings can test any retirement plan. Learn what to review to see whether your savings are managed with both in mind.",
+    "/about-brian-spern" + S:
+        "Meet Brian M. Spern, Esq., Senior Estate, Business & Wealth Planning Attorney at Financial 1 Wealth, with a background in law and public accounting.",
+    "/about-elana-spern" + S:
+        "Meet Elana Spern, Director of Operations & Marketing at Financial 1 Wealth, who leads the firm's operations, client communications and marketing.",
+    "/about-jeffrey-linker" + S:
+        "Meet Jeffrey Linker, CPA, Director of Tax Services at Financial 1 Wealth, with more than 45 years of experience in accounting and taxation.",
+    "/about-malinda-trapp" + S:
+        "Meet Malinda Trapp, Director of Client Services at Financial 1 Wealth, with over a decade of experience in the financial services industry.",
+    "/about-sammy-spern" + S:
+        "Meet Sammy Spern, Director of Tax & Client Services at Financial 1 Wealth, who helps clients understand financial planning and tax strategy.",
+    "/about-staci-henderson" + S:
+        "Meet Staci Henderson, Chief Operating Officer of Financial 1 Wealth, with more than 20 years of experience across accounting and healthcare.",
+    "/about-tatyana-bunich" + S:
+        "Meet Tatyana Bunich, President & Founder of Financial 1 Wealth, a financial advisor with more than 35 years of experience in financial services.",
+    "/about-us" + S:
+        "Financial 1 Wealth is an independent, fiduciary financial advisory firm. Meet the team behind our approach to financial planning and investments.",
+    "/category/financial-planning/":
+        "Financial planning articles from Financial 1 Wealth, including how traditional and Roth IRAs compare when you are saving for retirement.",
+    "/category/medicare/":
+        "Medicare articles from Financial 1 Wealth, including how your retirement income can affect the premiums you pay.",
+    "/category/retirement/":
+        "Retirement articles from Financial 1 Wealth, including how to prepare your savings for inflation and market volatility.",
+    "/client-success-stories" + S:
+        "Read testimonials from current Financial 1 Wealth clients about their experience with our team. Individual experiences may differ.",
+    "/contact-florida-office" + S:
+        "Looking for a financial advisor in Miami or Boca Raton? Contact Financial 1 Wealth in South Florida at 954-892-6020. In-office, phone or Zoom.",
+    "/contact-maryland-office" + S:
+        "Looking for a financial advisor in Maryland? Contact Financial 1 Wealth's main office in Columbia, MD at 410-908-9293. In-office, phone or Zoom.",
+    "/estate-planning" + S:
+        "Estate planning with attorneys on staff, or alongside your own: wills, trusts, powers of attorney, special needs, charitable and legacy planning.",
+    "/event-speaker" + S:
+        "Invite Tatyana Bunich, President & Founder of Financial 1 Wealth, to speak to your organization about taxes, retirement, investments and wealth.",
+    "/events" + S:
+        "Educational dinner seminars in South Florida led by Tatyana Bunich. No product pitches and no obligation. Ask about upcoming seminars.",
+    "/federal-employees-benefits" + S:
+        "Help for federal employees with pensions, TSP, Social Security, and health and life insurance choices. Request a personalized strategy session.",
+    "/financial-services" + S:
+        "Wealth management, retirement, tax and estate planning, and family office services for clients across the U.S., with offices in Florida and Maryland.",
+    "/in-the-media" + S:
+        "See articles and media features where the Financial 1 Wealth team shares insights on tax planning, investments, retirement and family legacy.",
+    "/investment-management" + S:
+        "Independent investment management as part of a full financial plan, including tax loss harvesting, for individuals, families, retirees and high earners.",
+    "/retirement-planning" + S:
+        "Retirement planning for pre-retirees and retirees: lifetime income, 401(k) rollovers, tax planning, Roth conversions and required distributions.",
+    "/smart-money-radio" + S:
+        "Smart Money Radio with Tatyana Bunich airs Sundays, 11 AM to 12 PM ET, on WIOD-AM 610. Listen to episodes on taxes, investments and retirement.",
+    "/strategic-wealth" + S:
+        "Strategic Wealth, a book by Tatyana Bunich and Sammy Spern, looks at how taxes, investments, retirement and estate planning work together.",
+    "/tax-efficient-investing" + S:
+        "Tax-efficient investing with CPAs and accountants on staff, or working with yours. Plan for this year's taxes and your future tax burden.",
+    "/videos-blog" + S:
+        "Watch videos and read articles from Financial 1 Wealth on retirement income, taxes, Medicare, inflation and common financial blind spots.",
+    "/who-we-serve" + S:
+        "Financial 1 Wealth serves pre-retirees, retirees, business owners, executives, federal employees, athletes, entertainers and foundations.",
+}
+
+
+def put(page, head, pattern, tag, before):
+    """Replace the tag matching pattern, or add it before another tag."""
+    new, n = re.subn(pattern, lambda m: tag, head, count=1)
+    if n:
+        return new
+    if before not in head:
+        raise SystemExit("%s: cannot find %s" % (page, before))
+    return head.replace(before, tag + "\n\t" + before, 1)
+
+
+def main():
+    entries, seen = [], set()
+    for path in sorted(ROOT.rglob("index.html")):
+        page = "/" + path.relative_to(ROOT).as_posix()[:-len("index.html")]
+        text = path.read_bytes().decode("utf-8")
+        head, rest = text.split("</head>", 1)
+        if re.search(r"<meta name='robots' content='noindex", head):
+            continue
+        desc = DESCRIPTIONS.get(page)
+        if desc:
+            seen.add(page)
+            d = html.escape(desc, quote=True)
+            head = put(page, head, r'<meta name="description" content="[^"]*" ?/?>',
+                       '<meta name="description" content="%s" />' % d, '<link rel="canonical"')
+            head = put(page, head, r'<meta property="og:description" content="[^"]*" ?/?>',
+                       '<meta property="og:description" content="%s" />' % d, '<meta property="og:url"')
+        elif '<meta name="description"' not in head:
+            raise SystemExit("%s: add a description" % page)
+        head = put(page, head, r'<link rel="canonical" href="[^"]*" ?/?>',
+                   '<link rel="canonical" href="%s%s" />' % (SITE, page), "<title>")
+        head = put(page, head, r'<meta property="og:url" content="[^"]*" ?/?>',
+                   '<meta property="og:url" content="%s%s" />' % (SITE, page), '<link rel="canonical"')
+        path.write_bytes((head + "</head>" + rest).encode("utf-8"))
+        entries.append("  <url><loc>%s%s</loc></url>" % (SITE, page))
+    missing = set(DESCRIPTIONS) - seen
+    if missing:
+        raise SystemExit("No such page: %s" % ", ".join(sorted(missing)))
+    (ROOT / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(entries) + "\n</urlset>\n", encoding="utf-8")
+    (ROOT / "robots.txt").write_text(
+        "User-agent: *\nDisallow: /api/\n\nSitemap: %s/sitemap.xml\n" % SITE, encoding="utf-8")
+    print("%d pages in the sitemap, %d descriptions" % (len(entries), len(seen)))
+
+
+if __name__ == "__main__":
+    main()
