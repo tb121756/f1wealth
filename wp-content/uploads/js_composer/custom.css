@@ -14,3 +14,18 @@
 	    color: #fff !important;
 	}
 }
+
+/* Keep page titles clear of the menu. The header has a fixed height, but the
+   space above the titles is a share of the window width, so on windows from
+   1000px to about 1430px wide the titles slid up under the menu. */
+@media only screen and (min-width: 1000px) {
+	.main-content > .row > .wpb_row.top-level:first-child[data-top-percent="12%"] {
+		padding-top: max(12vw, 172px) !important;
+	}
+	.main-content > .row > .wpb_row.top-level:first-child[data-top-percent="14%"] {
+		padding-top: max(14vw, 187px) !important;
+	}
+	.main-content > .row > .wpb_row.top-level:first-child[data-top-percent="4%"] {
+		padding-top: max(4vw, 172px - 10vw) !important;
+	}
+}
