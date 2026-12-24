@@ -29,3 +29,11 @@
 		padding-top: max(4vw, 172px - 10vw) !important;
 	}
 }
+
+/* Keep the team photos clear of the text. The photos were set to 110% of
+   their column, so beside the text they ran over into the next column. */
+@media only screen and (min-width: 1000px) {
+	.vc_col-sm-3 .img-with-aniamtion-wrap.custom-size[data-max-width="110%"] .inner {
+		width: 100%;
+	}
+}
