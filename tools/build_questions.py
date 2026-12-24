@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Write the questions and answers section on six pages, and make it findable in the site search.
+"""Write the questions and answers section on seven pages, and make it findable in the site search.
+
+The Maryland office page also gets a local section above its questions (LOCAL).
 
 Edit SECTIONS and run `python3 tools/build_questions.py`. Safe to run again: it replaces what it wrote before.
+Run tools/build_seo.py after it.
 The answers include tax, Medicare and federal benefit rules: check them against the official source once a year.
 Python 3 only, no packages.
 """
@@ -76,6 +79,40 @@ SECTIONS = {
         ("Does FEGLI life insurance cost more as I get older?",
          "It depends on the coverage. The Basic premium rate does not go up because of your age. Option B, which is additional coverage, is priced in five-year age bands starting at age 35, so its cost rises as you get older."),  # OPM.gov
     ]),
+    "/contact-maryland-office" + S: ("Maryland Office: Common Questions", [
+        ("Do I need to live in Columbia to work with this office?",
+         "No. You can meet with us in Columbia, by phone or by Zoom. Our representatives can only do business with residents of states where they are properly registered or licensed, so please ask us about your state if you live outside Maryland."),  # Website: About Us, footer disclosure
+        ("Does Maryland have both an estate tax and an inheritance tax?",
+         "Yes. The estate tax is based on the size of the estate. The inheritance tax depends on who receives the property. Spouses, children, grandchildren, parents, grandparents, brothers and sisters are generally exempt from the inheritance tax, while nieces, nephews and friends often are not."),  # Md. Tax-General 7-203, 7-204, 7-309; Form MET-1
+        ("Does Maryland tax retirement income?",
+         "It depends on the type. Maryland does not tax Social Security benefits. People 65 or older may be able to exclude part of their income from a pension or a workplace plan such as a 401(k), up to a yearly limit. IRA withdrawals do not qualify for that exclusion, so it is worth checking before you roll a workplace plan into an IRA."),  # Md. Tax-General 10-209; Comptroller Technical Bulletin 51
+        ("Do you work with federal employees in the Baltimore and Washington area?",
+         "Yes. We work with many federal employees and can help you understand your pension, Thrift Savings Plan (TSP), Social Security timing, and health and life insurance choices before you retire."),  # Website: Federal Employees Benefits
+        ("What should I bring to my first meeting?",
+         "It helps to bring recent investment and retirement account statements, your latest tax return, any pension or Social Security estimates, and copies of your will or trust if you have them. If you do not have everything, you can still meet with us."),  # Suggested wording
+    ]),
+}
+
+# Page -> the section above its questions.
+BOOKING = "https://calendar.app.google/xXEeXtJxPu4QCUWT7"
+LOCAL = {
+    "/contact-maryland-office" + S: {
+        "title": "Financial Planning in Columbia and Howard County",
+        "text": [
+            "Our main office is in Columbia, in Howard County, between Baltimore and Washington, D.C. We welcome individuals, families and business owners from Columbia, Ellicott City and nearby communities, as well as the rest of Maryland and the D.C. area.",
+            "Our team brings together financial advisors, CPAs and an in-house attorney. That means your investments, taxes, retirement income and estate plan can be looked at together instead of one at a time.",
+            "Your first meeting, called a Wealth Preservation Session, is complimentary. Meet us in the Columbia office, by phone or by Zoom.",
+        ],
+        "phone": ("410-908-9293", "4109089293"),
+        "services_title": "How Our Maryland Office Can Help",
+        "services": [
+            ("Retirement Planning", "/retirement-planning" + S, "turn savings, pensions and Social Security into a plan for income."),
+            ("Investment Management", "/investment-management" + S, "choose and monitor investments that fit your goals and comfort with risk."),
+            ("Tax Efficient Investing", "/tax-efficient-investing" + S, "consider federal, Maryland and local taxes when making investment decisions."),
+            ("Estate Planning", "/estate-planning" + S, "plan wills, trusts and powers of attorney, with Maryland’s estate and inheritance taxes in mind."),
+            ("Federal Employees Benefits", "/federal-employees-benefits" + S, "understand your pension, TSP, health insurance and life insurance choices."),
+        ],
+    },
 }
 
 NOTE = ("This information is general and is not tax, legal or investment advice. Rules can change. "
@@ -91,15 +128,40 @@ CSS = """<style id="questions-css">
 @media only screen and (max-width:999px){.questions{padding:48px 0}.questions .container{width:100%;max-width:none;padding:0}.questions-list{grid-template-columns:1fr;gap:28px}}
 </style>"""
 
+LOCAL_CSS = """<style id="local-css">
+.local{padding:4vw 0;background:#f4f7fc;box-shadow:0 0 0 100vmax #f4f7fc;clip-path:inset(0 -100vmax)}
+.local-columns{display:grid;grid-template-columns:1fr 1fr;gap:32px 56px}
+.local .container h2{color:#002958;font-size:30px;line-height:38px;margin-bottom:20px}
+.local p{padding-bottom:18px}
+.local .container ul{margin:0;list-style:none}
+.local .container li{margin:0 0 16px;list-style:none}
+.local a{color:#002958;font-weight:600;text-decoration:underline}
+@media only screen and (max-width:999px){.local{padding:48px 0}.local .container{width:100%;max-width:none;padding:0}.local-columns{grid-template-columns:1fr;gap:28px}.local .container h2{font-size:26px;line-height:33px}}
+</style>"""
+
 START, END = "<!-- questions start -->", "<!-- questions end -->"
 
 
-def section(title, items):
+def local(x):
+    e = lambda s: html.escape(s, quote=False)
+    text = "\n".join("<p>%s</p>" % e(t) for t in x["text"])
+    services = "\n".join('<li><a href="%s">%s</a>: %s</li>' % (url, e(name), e(what)) for name, url, what in x["services"])
+    return ('<section class="local full-width-section"><div class="container">\n<div class="local-columns">\n'
+            '<div><h2>%s</h2>\n%s\n<p>Call <a href="tel:%s">%s</a> or <a href="%s" target="_blank" rel="noopener">book online</a>.</p></div>\n'
+            '<div><h2>%s</h2>\n<ul>\n%s\n</ul></div>\n</div>\n</div></section>\n'
+            % (e(x["title"]), text, x["phone"][1], x["phone"][0], BOOKING, e(x["services_title"]), services))
+
+
+def local_text(x):
+    return " ".join([x["title"]] + x["text"] + [x["services_title"]] + ["%s: %s" % (n, w) for n, _, w in x["services"]])
+
+
+def section(title, items, above=""):
     e = lambda s: html.escape(s, quote=False)
     qs = "\n".join('<div class="question"><h3>%s</h3><p>%s</p></div>' % (e(q), e(a)) for q, a in items)
-    return ('%s\n<section class="questions full-width-section" aria-labelledby="questions-title"><div class="container">\n'
+    return ('%s\n%s<section class="questions full-width-section" aria-labelledby="questions-title"><div class="container">\n'
             '<h2 id="questions-title">%s</h2>\n<div class="questions-list">\n%s\n</div>\n'
-            '<p class="questions-note">%s</p>\n</div></section>\n%s' % (START, e(title), qs, e(NOTE), END))
+            '<p class="questions-note">%s</p>\n</div></section>\n%s' % (START, above, e(title), qs, e(NOTE), END))
 
 
 def main():
@@ -111,16 +173,20 @@ def main():
         path = ROOT / page.strip("/") / "index.html"
         s = path.read_bytes().decode("utf-8")
         s = re.sub(re.escape(START) + r".*?" + re.escape(END) + r"\n", "", s, flags=re.S)
-        s = re.sub(r'<style id="questions-css">.*?</style>\n', "", s, flags=re.S)
+        s = re.sub(r'<style id="(?:questions|local)-css">.*?</style>\n', "", s, flags=re.S)
         # Goes right after the page's own content, before its last shared section.
         rows = [m.start() for m in re.finditer(r'<div id="fws_[^>]*has-global-section"', s)]
+        if not rows:  # The office pages have no shared section: use the end of the content, after the map.
+            rows = [m.end() for m in re.finditer(r'data-mapinfo="[^"]*"></div></div>\s*(?:</div>\s*){3}</div></div>\n', s)]
         if not rows:
             raise SystemExit("%s: cannot find where the section goes" % page)
-        s = s[:rows[-1]] + section(title, items) + "\n" + s[rows[-1]:]
-        s = s.replace("</head>", CSS + "\n</head>", 1)
+        x = LOCAL.get(page)
+        s = s[:rows[-1]] + section(title, items, local(x) if x else "") + "\n" + s[rows[-1]:]
+        s = s.replace("</head>", (LOCAL_CSS + "\n" if x else "") + CSS + "\n</head>", 1)
         path.write_bytes(s.encode("utf-8"))
         entry = next(x for x in entries if x["url"] == page)
-        entry["content"] = (entry["content"].split(" " + title + " ")[0] + " " + title + " "
+        first = x["title"] if x else title
+        entry["content"] = (entry["content"].split(" " + first + " ")[0] + " " + (local_text(x) + " " if x else "") + title + " "
                             + " ".join(q + " " + a for q, a in items))
     index.write_text(prefix + json.dumps(entries, ensure_ascii=False, separators=(",", ":")) + suffix, encoding="utf-8")
     print("%d pages, %d questions" % (len(SECTIONS), sum(len(i) for _, i in SECTIONS.values())))
