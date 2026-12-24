@@ -50,7 +50,7 @@ DESCRIPTIONS = {
     "/contact-florida-office" + S:
         "Looking for a financial advisor in Miami or Boca Raton? Contact Financial 1 Wealth in South Florida at 954-892-6020. In-office, phone or Zoom.",
     "/contact-maryland-office" + S:
-        "Looking for a financial advisor in Maryland? Contact Financial 1 Wealth's main office in Columbia, MD at 410-908-9293. In-office, phone or Zoom.",
+        "Financial 1 Wealth’s main office in Columbia, MD serves Howard County and nearby areas. Retirement, investment, tax and estate planning. Call 410-908-9293.",
     "/estate-planning" + S:
         "Estate planning with attorneys on staff, or alongside your own: wills, trusts, powers of attorney, special needs, charitable and legacy planning.",
     "/event-speaker" + S:
@@ -77,6 +77,12 @@ DESCRIPTIONS = {
         "Watch videos and read articles from Financial 1 Wealth on retirement income, taxes, Medicare, inflation and common financial blind spots.",
     "/who-we-serve" + S:
         "Financial 1 Wealth serves pre-retirees, retirees, business owners, executives, federal employees, athletes, entertainers and foundations.",
+}
+
+# Page -> (title in Google and the browser tab, main heading). Other pages keep the ones they came with.
+TITLES = {
+    "/contact-maryland-office" + S:
+        ("Financial Advisor in Columbia, Maryland | Financial 1 Wealth", "Financial Advisor in Columbia, Maryland"),
 }
 
 
@@ -141,9 +147,16 @@ def main():
                    '<link rel="canonical" href="%s%s" />' % (SITE, page), "<title>")
         head = put(page, head, r'<meta property="og:url" content="[^"]*" ?/?>',
                    '<meta property="og:url" content="%s%s" />' % (SITE, page), '<link rel="canonical"')
+        if page in TITLES:
+            title, heading = TITLES[page]
+            old = re.search(r"<title>(.*?)</title>", head, re.S).group(1)
+            head = head.replace(old, html.escape(title, quote=False))
+            head = re.sub(r'("position":2,"name":)"[^"]*"', lambda m: m.group(1) + '"%s"' % heading, head, count=1)
         head = head.replace('<meta property="og:image" content="/', '<meta property="og:image" content="%s/' % SITE)
         head = structured_data.update(page, head, desc or "")
         head, rest = main_heading(page, head, rest)
+        if page in TITLES:
+            rest = re.sub(r"(<h1\b[^>]*>).*?(</h1>)", lambda m: m.group(1) + html.escape(heading, quote=False) + m.group(2), rest, count=1, flags=re.S)
         path.write_bytes((head + "</head>" + rest).encode("utf-8"))
         entries.append("  <url><loc>%s%s</loc></url>" % (SITE, page))
     missing = set(DESCRIPTIONS) - seen
