@@ -79,10 +79,37 @@ DESCRIPTIONS = {
         "Financial 1 Wealth serves pre-retirees, retirees, business owners, executives, federal employees, athletes, entertainers and foundations.",
 }
 
-# Page -> (title in Google and the browser tab, main heading). Other pages keep the ones they came with.
+# Page -> (title in Google and the browser tab, main heading, or None to keep the heading).
 TITLES = {
     "/contact-maryland-office" + S:
         ("Financial Advisor in Columbia, Maryland | Financial 1 Wealth", "Financial Advisor in Columbia, Maryland"),
+    "/": ("Financial Advisors in Maryland and South Florida | Financial 1 Wealth", None),
+    "/2025/11/do-you-know-the-connection-between-income-and-medicare-costs/": ("How Income Affects Your Medicare Costs | Financial 1 Wealth", None),
+    "/2025/12/whats-the-difference-between-a-traditional-ira-and-a-roth-ira/": ("Traditional IRA vs. Roth IRA | Financial 1 Wealth", None),
+    "/2026/01/will-your-nest-egg-withstand-inflation-and-market-volatility/": ("Inflation and Your Retirement Savings | Financial 1 Wealth", None),
+    "/about-brian-spern" + S: ("Brian Spern, Estate Planning Attorney | Financial 1 Wealth", None),
+    "/about-elana-spern" + S: ("Elana Spern, Director of Operations | Financial 1 Wealth", None),
+    "/about-jeffrey-linker" + S: ("Jeffrey Linker, CPA | Financial 1 Wealth", None),
+    "/about-malinda-trapp" + S: ("Malinda Trapp, Client Services | Financial 1 Wealth", None),
+    "/about-sammy-spern" + S: ("Sammy Spern, Tax & Client Services | Financial 1 Wealth", None),
+    "/about-staci-henderson" + S: ("Staci Henderson, COO | Financial 1 Wealth", None),
+    "/about-tatyana-bunich" + S: ("Tatyana Bunich, Financial Advisor | Financial 1 Wealth", None),
+    "/about-us" + S: ("About Our Financial Advisory Team | Financial 1 Wealth", None),
+    "/client-success-stories" + S: ("Client Success Stories | Financial 1 Wealth", None),
+    "/contact-florida-office" + S: ("Financial Advisor in Aventura & Miami, FL | Financial 1 Wealth", None),
+    "/estate-planning" + S: ("Estate Planning Services | Financial 1 Wealth", None),
+    "/event-speaker" + S: ("Financial Event Speaker Tatyana Bunich | Financial 1 Wealth", None),
+    "/events" + S: ("Retirement Dinner Seminars, South Florida | Financial 1 Wealth", None),
+    "/federal-employees-benefits" + S: ("Federal Employee Retirement Planning | Financial 1 Wealth", None),
+    "/financial-services" + S: ("Wealth Management & Financial Services | Financial 1 Wealth", None),
+    "/in-the-media" + S: ("In the Media | Financial 1 Wealth", None),
+    "/investment-management" + S: ("Investment Management Services | Financial 1 Wealth", None),
+    "/retirement-planning" + S: ("Retirement Planning Services | Financial 1 Wealth", None),
+    "/smart-money-radio" + S: ("Smart Money Radio, WIOD 610 AM | Financial 1 Wealth", None),
+    "/strategic-wealth" + S: ("Strategic Wealth, the Book | Financial 1 Wealth", None),
+    "/tax-efficient-investing" + S: ("Tax-Efficient Investing & Planning | Financial 1 Wealth", None),
+    "/videos-blog" + S: ("Retirement & Tax Videos and Articles | Financial 1 Wealth", None),
+    "/who-we-serve" + S: ("Who We Serve | Financial 1 Wealth", None),
 }
 
 
@@ -151,11 +178,14 @@ def main():
             title, heading = TITLES[page]
             old = re.search(r"<title>(.*?)</title>", head, re.S).group(1)
             head = head.replace(old, html.escape(title, quote=False))
+            head = put(page, head, r'<meta property="og:title" content="[^"]*" ?/?>',
+                       '<meta property="og:title" content="%s" />' % html.escape(title, quote=True), '<meta property="og:url"')
+        if page in TITLES and heading:
             head = re.sub(r'("position":2,"name":)"[^"]*"', lambda m: m.group(1) + '"%s"' % heading, head, count=1)
         head = head.replace('<meta property="og:image" content="/', '<meta property="og:image" content="%s/' % SITE)
         head = structured_data.update(page, head, desc or "")
         head, rest = main_heading(page, head, rest)
-        if page in TITLES:
+        if page in TITLES and heading:
             rest = re.sub(r"(<h1\b[^>]*>).*?(</h1>)", lambda m: m.group(1) + html.escape(heading, quote=False) + m.group(2), rest, count=1, flags=re.S)
         path.write_bytes((head + "</head>" + rest).encode("utf-8"))
         entries.append("  <url><loc>%s%s</loc></url>" % (SITE, page))
